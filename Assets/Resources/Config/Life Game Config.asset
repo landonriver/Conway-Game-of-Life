@@ -1,0 +1,26 @@
+﻿%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43a9c3bb73774a4485978d042fac1004, type: 3}
+  m_Name: Life Game Config
+  m_EditorClassIdentifier: 
+  defaultWidth: 2048
+  defaultHeight: 2048
+  minSceneWidth: 16
+  minSceneHeight: 16
+  maxSceneWidth: 4096
+  maxSceneHeight: 4096
+  defaultLifeRule: B3/S23
+  defaultSpeed: 1
+  maxSpeed: 500
+  sceneMaterial: {fileID: 2100000, guid: 7e6467b5e14f12447ae067b4e06da3e1, type: 2}
+  iterationComputeShader: {fileID: 7200000, guid: 43a9c3bb73774a4485978d042fac0001, type: 3}
+  lifeGameScenePrefab: {fileID: 6224352003382251856, guid: f6bc251946622394fad3e3365ab18e02, type: 3}

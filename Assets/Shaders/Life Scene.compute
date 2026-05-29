@@ -1,0 +1,77 @@
+#pragma kernel CSMain
+#pragma kernel CopyTempStateToCurrentState
+
+RWStructuredBuffer<int> _CurrentState;
+RWStructuredBuffer<int> _TempState;
+
+int _Width;
+int _Height;
+int _BirthRule;
+int _SurvivalRule;
+
+int CountAliveNeighbors(int2 cell)
+{
+    int aliveCount = 0;
+
+    for (int offsetY = -1; offsetY <= 1; offsetY++)
+    {
+        for (int offsetX = -1; offsetX <= 1; offsetX++)
+        {
+            if (offsetX == 0 && offsetY == 0)
+                continue;
+
+            int sampleX = cell.x + offsetX;
+            int sampleY = cell.y + offsetY;
+
+            if (sampleX < 0)
+                sampleX = _Width - 1;
+            else if (sampleX >= _Width)
+                sampleX = 0;
+
+            if (sampleY < 0)
+                sampleY = _Height - 1;
+            else if (sampleY >= _Height)
+                sampleY = 0;
+
+            int sampleIndex = sampleY * _Width + sampleX;
+
+            if (_CurrentState[sampleIndex] != 0)
+                aliveCount++;
+        }
+    }
+
+    return aliveCount;
+}
+
+[numthreads(16, 16, 1)]
+void CSMain(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= (uint)_Width || id.y >= (uint)_Height)
+        return;
+
+    int2 coord = int2(id.x, id.y);
+    int index = coord.y * _Width + coord.x;
+    int aliveNeighbors = CountAliveNeighbors(coord);
+    bool isAlive = _CurrentState[index] != 0;
+    int rule = _BirthRule;
+    if (isAlive)
+        rule = _SurvivalRule;
+
+    bool nextAlive = (rule & (1 << aliveNeighbors)) != 0;
+    int value = 0;
+    if (nextAlive)
+        value = 1;
+
+    _TempState[index] = value;
+}
+
+[numthreads(16, 16, 1)]
+void CopyTempStateToCurrentState(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= (uint)_Width || id.y >= (uint)_Height)
+        return;
+
+    int index = (int)id.y * _Width + (int)id.x;
+    _CurrentState[index] = _TempState[index];
+}
+
